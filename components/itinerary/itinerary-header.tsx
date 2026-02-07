@@ -408,7 +408,7 @@ export function ItineraryHeader({
                 onClick={() => onModeChange("active")}
                 className={cn(
                   "flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium transition-colors",
-                  mode === "active"
+                  (mode as "view" | "active") === "active"
                     ? "bg-primary text-primary-foreground shadow-sm"
                     : "text-muted-foreground"
                 )}

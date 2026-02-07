@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useMutation, useQuery } from "convex/react";
 import { api } from "@/convex/_generated/api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -18,9 +18,6 @@ export function ConvexDemo() {
   const completeOnboarding = useMutation(api.users.completeOnboarding);
   
   const user = useQuery(api.users.getUser, { email });
-  const trips = useQuery(api.trips.getTripsByUser, { 
-    userId: user?._id || ("skip" as any) 
-  });
 
   const handleCreateUser = async () => {
     if (!name) return;
@@ -33,7 +30,7 @@ export function ConvexDemo() {
       userId: user._id,
       preferences: {
         travelStyle: "adventure",
-        budgetRange: "moderate",
+        budgetRange: "moderate", 
         groupType: "friends",
         vibes: ["relaxed", "cultural", "foodie"],
       },
@@ -57,7 +54,6 @@ export function ConvexDemo() {
       <Tabs defaultValue="user" className="space-y-6">
         <TabsList>
           <TabsTrigger value="user">User Management</TabsTrigger>
-          <TabsTrigger value="trips">Trips</TabsTrigger>
           <TabsTrigger value="data">Live Data</TabsTrigger>
         </TabsList>
 
@@ -124,33 +120,6 @@ export function ConvexDemo() {
           )}
         </TabsContent>
 
-        <TabsContent value="trips" className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Trips ({trips?.length || 0})</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {trips && trips.length > 0 ? (
-                <div className="space-y-4">
-                  {trips.map((trip) => (
-                    <div key={trip._id} className="p-4 border rounded-lg">
-                      <h3 className="font-medium">{trip.title}</h3>
-                      <p className="text-sm text-muted-foreground">
-                        {trip.destination} • {new Date(trip.startDate).toLocaleDateString()} - {new Date(trip.endDate).toLocaleDateString()}
-                      </p>
-                      <Badge variant="outline" className="mt-2">
-                        {trip.status}
-                      </Badge>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-muted-foreground">No trips found. Create a user first!</p>
-              )}
-            </CardContent>
-          </Card>
-        </TabsContent>
-
         <TabsContent value="data" className="space-y-6">
           <Card>
             <CardHeader>
@@ -162,13 +131,6 @@ export function ConvexDemo() {
                   <h4 className="font-medium mb-2">Current User:</h4>
                   <pre className="text-sm bg-muted p-4 rounded overflow-auto">
                     {user ? JSON.stringify(user, null, 2) : "No user loaded"}
-                  </pre>
-                </div>
-                
-                <div>
-                  <h4 className="font-medium mb-2">User Trips:</h4>
-                  <pre className="text-sm bg-muted p-4 rounded overflow-auto">
-                    {trips ? JSON.stringify(trips, null, 2) : "No trips loaded"}
                   </pre>
                 </div>
               </div>
