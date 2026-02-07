@@ -1,0 +1,56 @@
+{
+  "name": "Koobo - AI Activity Planner",
+  "short_name": "Koobo",
+  "description": "Plan authentic experiences powered by real people, not ads",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#1a1625",
+  "theme_color": "#4fd1a5",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/icons/screenshot-wide.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide"
+    },
+    {
+      "src": "/icons/screenshot-narrow.png",
+      "sizes": "720x1280",
+      "type": "image/png",
+      "form_factor": "narrow"
+    }
+  ],
+  "categories": ["travel", "lifestyle", "utilities"],
+  "shortcuts": [
+    {
+      "name": "Plan New Trip",
+      "url": "/plan",
+      "description": "Start planning a new trip"
+    },
+    {
+      "name": "Saved Spots",
+      "url": "/saved",
+      "description": "View your saved places"
+    },
+    {
+      "name": "Map View",
+      "url": "/map",
+      "description": "Explore the map"
+    }
+  ]
+}
