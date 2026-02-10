@@ -9,11 +9,13 @@ import {
   Sparkles,
   History,
   Users,
+  Plane,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const navItems = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/trips", label: "My Trips", icon: Plane },
   { href: "/history", label: "Itinerary", icon: History },
   { href: "/creators", label: "Creators", icon: Users },
   { href: "/map", label: "Map", icon: Map },

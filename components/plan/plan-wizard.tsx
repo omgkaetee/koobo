@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useMutation, useQuery } from "convex/react";
+import { api } from "@/convex/_generated/api";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -14,6 +16,12 @@ import { StepBudget } from "./steps/step-budget";
 import { StepConsiderations } from "./steps/step-considerations";
 import { StepReview } from "./steps/step-review";
 import { StepGenerating } from "./steps/step-generating";
+import { 
+  generateTripTitle, 
+  generateMockItinerary, 
+  dateToTimestamp,
+  ItineraryDay 
+} from "@/lib/trip-utils";
 
 export type PlanFormData = {
   location: string;
@@ -44,6 +52,14 @@ export function PlanWizard() {
   const [currentStep, setCurrentStep] = useState(1);
   const [isGenerating, setIsGenerating] = useState(false);
   const [generationError, setGenerationError] = useState(false);
+  const [generatedItinerary, setGeneratedItinerary] = useState<ItineraryDay[] | null>(null);
+  const [createdTripId, setCreatedTripId] = useState<string | null>(null);
+  
+  // Get current user from Convex
+  const user = useQuery(api.users.getUser, { email: "demo@koobo.app" });
+  const createTrip = useMutation(api.trips.createTrip);
+  const createUser = useMutation(api.users.createUser);
+  
   const [formData, setFormData] = useState<PlanFormData>({
     location: "",
     startDate: "",
@@ -91,13 +107,53 @@ export function PlanWizard() {
     setCurrentStep(1); // Go back to first step to modify
   };
 
-  const handleGenerationComplete = () => {
-    const params = new URLSearchParams({
-      location: formData.location,
-      groupTypes: formData.groupTypes.join(","),
-      vibes: formData.vibes.join(","),
-    });
-    router.push(`/itinerary?${params.toString()}`);
+  const handleGenerationComplete = async (itinerary?: ItineraryDay[]) => {
+    try {
+      // Generate itinerary if not provided
+      const tripItinerary = itinerary || generatedItinerary || generateMockItinerary(formData);
+      
+      // Calculate dates
+      const startTimestamp = formData.startDate 
+        ? dateToTimestamp(formData.startDate)
+        : Date.now();
+      const endTimestamp = formData.endDate 
+        ? dateToTimestamp(formData.endDate)
+        : startTimestamp + (24 * 60 * 60 * 1000); // Default to 1 day later
+
+      // Get or create a demo user
+      let userId: string;
+      
+      if (user?._id) {
+        userId = user._id;
+      } else {
+        // Create a demo user if none exists
+        userId = await createUser({
+          name: "Demo User",
+          email: "demo@koobo.app",
+        });
+      }
+
+      // Create the trip in the database
+      const tripId = await createTrip({
+        userId: userId as any,
+        title: generateTripTitle(formData),
+        destination: formData.location,
+        startDate: startTimestamp,
+        endDate: endTimestamp,
+        budget: formData.budget,
+        groupType: formData.groupTypes[0] || undefined,
+        vibes: formData.vibes,
+        itinerary: tripItinerary,
+      });
+
+      setCreatedTripId(tripId);
+      
+      // Redirect to the trip detail page
+      router.push(`/trips/${tripId}`);
+    } catch (error) {
+      console.error("Failed to create trip:", error);
+      setGenerationError(true);
+    }
   };
 
   const renderStep = () => {
@@ -128,6 +184,10 @@ export function PlanWizard() {
         <CardContent className="py-8">
           <StepGenerating
             location={formData.location}
+            duration={formData.duration}
+            vibes={formData.vibes}
+            groupTypes={formData.groupTypes}
+            budget={formData.budget}
             onComplete={handleGenerationComplete}
             onError={handleGenerationError}
             onModify={handleModifyTrip}
