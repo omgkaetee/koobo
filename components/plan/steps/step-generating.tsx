@@ -36,7 +36,11 @@ function TikTokIcon({ className }: { className?: string }) {
 
 type Props = {
   location: string;
-  onComplete: () => void;
+  duration?: string;
+  vibes?: string[];
+  groupTypes?: string[];
+  budget?: number;
+  onComplete: (itinerary?: { day: number; activities: any[] }[]) => void;
   onError?: () => void;
   onModify?: () => void;
   simulateError?: boolean;
@@ -243,6 +247,88 @@ function getCreatorPicks(searchLocation: string): { picks: CreatorPick[]; isLoca
   return { picks: trendingPicks.slice(0, 3), isLocationMatch: false };
 }
 
+// Generate itinerary based on trip preferences
+function generateItinerary({
+  location,
+  duration,
+  vibes,
+  groupTypes,
+  budget,
+}: {
+  location: string;
+  duration: string;
+  vibes: string[];
+  groupTypes: string[];
+  budget: number;
+}) {
+  const numDays = duration === "half-day" ? 1 :
+                  duration === "full-day" ? 1 :
+                  duration === "weekend" ? 2 :
+                  duration === "extended" ? 3 : 1;
+  
+  const itinerary = [];
+  
+  for (let day = 1; day <= numDays; day++) {
+    const activities = [];
+    
+    // Morning activity
+    activities.push({
+      title: `${location} Morning Walk`,
+      description: `Explore ${location} with ${vibes[0] || "local"} vibes`,
+      location: {
+        name: `${location} Downtown`,
+        address: "Main District",
+      },
+      startTime: Date.now() + (day - 1) * 24 * 60 * 60 * 1000 + 9 * 60 * 60 * 1000,
+      endTime: Date.now() + (day - 1) * 24 * 60 * 60 * 1000 + 12 * 60 * 60 * 1000,
+    });
+    
+    // Lunch
+    activities.push({
+      title: "Local Cuisine",
+      description: `Perfect for ${groupTypes[0] || "travelers"}`,
+      location: {
+        name: "Local Favorite",
+        address: "City Center",
+      },
+      startTime: Date.now() + (day - 1) * 24 * 60 * 60 * 1000 + 12.5 * 60 * 60 * 1000,
+      endTime: Date.now() + (day - 1) * 24 * 60 * 60 * 1000 + 14 * 60 * 60 * 1000,
+      cost: budget * 15,
+    });
+    
+    // Afternoon activity
+    activities.push({
+      title: `${location} Highlights`,
+      description: "Must-see attractions and hidden gems",
+      location: {
+        name: "Tourist District",
+        address: "Various locations",
+      },
+      startTime: Date.now() + (day - 1) * 24 * 60 * 60 * 1000 + 14.5 * 60 * 60 * 1000,
+      endTime: Date.now() + (day - 1) * 24 * 60 * 60 * 1000 + 17.5 * 60 * 60 * 1000,
+    });
+    
+    // Dinner (if not half-day)
+    if (duration !== "half-day") {
+      activities.push({
+        title: "Dinner Experience",
+        description: "Evening dining with local flavor",
+        location: {
+          name: "Recommended Restaurant",
+          address: "Downtown",
+        },
+        startTime: Date.now() + (day - 1) * 24 * 60 * 60 * 1000 + 19 * 60 * 60 * 1000,
+        endTime: Date.now() + (day - 1) * 24 * 60 * 60 * 1000 + 21 * 60 * 60 * 1000,
+        cost: budget * 25,
+      });
+    }
+    
+    itinerary.push({ day, activities });
+  }
+  
+  return itinerary;
+}
+
 // Mock nearby spots
 const mockNearbySpots = [
   {
@@ -268,7 +354,17 @@ const mockNearbySpots = [
   },
 ];
 
-export function StepGenerating({ location, onComplete, onError, onModify, simulateError = false }: Props) {
+export function StepGenerating({ 
+  location, 
+  duration = "half-day",
+  vibes = [],
+  groupTypes = [],
+  budget = 2,
+  onComplete, 
+  onError, 
+  onModify, 
+  simulateError = false 
+}: Props) {
   const [currentPhase, setCurrentPhase] = useState(0);
   const [foundItems, setFoundItems] = useState<string[]>([]);
   const [hasError, setHasError] = useState(false);
@@ -316,9 +412,17 @@ export function StepGenerating({ location, onComplete, onError, onModify, simula
           advancePhase(phase + 1);
         }, phaseTimings[phase]);
       } else {
-        // Final phase - wait a bit then call onComplete
+        // Final phase - generate itinerary and call onComplete
         phaseTimeout = setTimeout(() => {
-          onComplete();
+          // Generate mock itinerary based on form data
+          const generatedItinerary = generateItinerary({
+            location,
+            duration,
+            vibes,
+            groupTypes,
+            budget,
+          });
+          onComplete(generatedItinerary);
         }, 1500);
       }
     };
