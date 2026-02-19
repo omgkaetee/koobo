@@ -52,10 +52,12 @@ export function QuickActions() {
                 </p>
               </div>
             </div>
-            <Button size="lg" className="gap-2 group-hover:gap-3 transition-all">
-              Get Started
-              <ArrowRight className="h-4 w-4" />
-            </Button>
+            <Link href="/plan">
+              <Button size="lg" className="gap-2 group-hover:gap-3 transition-all">
+                Get Started
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            </Link>
           </div>
           {/* Decorative elements */}
           <div className="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-primary/10 blur-2xl" />
